@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Coaching Attendance</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    h2 { color: #333; }
+    .student { margin: 5px 0; }
+    button { padding: 8px 15px; margin-top: 15px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Student Attendance</h2>
+  <label>Date: <input type="date" id="date" /></label>
+  
+  <div id="students"></div>
+  
+  <button onclick="submitAttendance()">Submit Attendance</button>
+
+  <script>
+    // Sample students (you can edit/add more)
+    const studentList = [
+      {name: "Rahul Sharma", roll: "1"},
+      {name: "Priya Singh", roll: "2"},
+      {name: "Amit Kumar", roll: "3"}
+    ];
+
+    // Render checkboxes
+    const studentDiv = document.getElementById("students");
+    studentList.forEach(s => {
+      studentDiv.innerHTML += `
+        <div class="student">
+          <label>
+            <input type="checkbox" id="roll_${s.roll}" />
+            ${s.roll} - ${s.name}
+          </label>
+        </div>
+      `;
+    });
+
+    async function submitAttendance() {
+      const date = document.getElementById("date").value;
+      if (!date) {
+        alert("Please select a date");
+        return;
+      }
+
+      const students = studentList.map(s => {
+        return {
+          name: s.name,
+          roll: s.roll,
+          status: document.getElementById("roll_"+s.roll).checked ? "Present" : "Absent"
+        };
+      });
+
+      const response = await fetch("YOUR_GOOGLE_SCRIPT_URL", {
+        method: "POST",
+        body: JSON.stringify({date: date, students: students}),
+        headers: {"Content-Type": "application/json"}
+      });
+
+      if (response.ok) {
+        alert("Attendance submitted!");
+      } else {
+        alert("Error submitting attendance");
+      }
+    }
+  </script>
+</body>
+</html>
